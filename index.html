@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Insights Pro | Repository Analytics Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS RESET & BASE STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d62d9;
+            --secondary: #5f6368;
+            --accent: #34a853;
+            --dark: #202124;
+            --darker: #171717;
+            --light: #ffffff;
+            --gray: #5f6368;
+            --gray-light: #e8eaed;
+            --gray-border: #dadce0;
+            --success: #34a853;
+            --warning: #f9ab00;
+            --danger: #ea4335;
+            --info: #4285f4;
+            --gradient: linear-gradient(135deg, var(--primary), #4285f4);
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.12);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius: 8px;
+            --border-radius-lg: 12px;
+            --border-radius-sm: 4px;
+            --container-width: 1200px;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background-color: #f8f9fa;
+            overflow-x: hidden;
+            font-size: 15px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        
+        section {
+            padding: 80px 0;
+        }
+        
+        h1, h2, h3, h4 {
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 2.75rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+        
+        h2 {
+            font-size: 2.25rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--gradient);
+            border-radius: 2px;
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+        }
+        
+        p {
+            margin-bottom: 1.5rem;
+            color: var(--gray);
+            font-size: 1rem;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 28px;
+            background: var(--primary);
+            color: white;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(26, 115, 232, 0.2);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--gray-border);
+        }
+        
+        .btn-secondary:hover {
+            background: #f8f9fa;
+            border-color: var(--primary);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            box-shadow: none;
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-icon {
+            padding: 10px 16px;
+        }
+        
+        /* ===== HEADER & NAVIGATION ===== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 16px 0;
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        header.scrolled {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--dark);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--gradient);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 32px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--secondary);
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            font-size: 0.95rem;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+        }
+        
+        .nav-links a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 1px;
+        }
+        
+        .menu-toggle {
+            display: none;
+            font-size: 1.25rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+        
+        /* ===== HERO SECTION ===== */
+        .hero {
+            padding: 140px 0 100px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="%231a73e8" fill-opacity="0.03" d="M0,0 L100,0 L100,100 Z"></path></svg>');
+            background-size: cover;
+        }
+        
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero-text h1 {
+            margin-bottom: 20px;
+        }
+        
+        .hero-text p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            max-width: 500px;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 30px;
+        }
+        
+        .hero-stats {
+            display: flex;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .hero-stat {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .hero-image {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--gray-border);
+        }
+        
+        .hero-image img {
+            width: 100%;
+            border-radius: var(--border-radius);
+        }
+        
+        /* ===== DASHBOARD SECTION ===== */
+        .dashboard {
+            background: #ffffff;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .dashboard-header h2 {
+            margin-bottom: 0;
+            text-align: left;
+        }
+        
+        .dashboard-header h2::after {
+            left: 0;
+            transform: none;
+        }
+        
+        .dashboard-controls {
+            display: flex;
+            gap: 16px;
+        }
+        
+        /* ===== SEARCH SECTION ===== */
+        .search-section {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 32px;
+            margin-bottom: 40px;
+            border: 1px solid var(--gray-border);
+            box-shadow: var(--shadow);
+        }
+        
+        .search-container {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .search-input-container {
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 16px 20px 16px 48px;
+            background: #f8f9fa;
+            border: 1px solid var(--gray-border);
+            border-radius: var(--border-radius);
+            color: var(--dark);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+        
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 24px;
+            border-top: 1px solid var(--gray-border);
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .filter-label {
+            color: var(--gray);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .filter-select {
+            padding: 10px 16px;
+            background: white;
+            border: 1px solid var(--gray-border);
+            border-radius: var(--border-radius);
+            color: var(--dark);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 140px;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .sort-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .sort-btn {
+            padding: 10px 16px;
+            background: white;
+            border: 1px solid var(--gray-border);
+            border-radius: var(--border-radius);
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .sort-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .sort-btn:hover:not(.active) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        /* ===== LOADING & ERROR STATES ===== */
+        .loading-state, .error-state, .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--gray-border);
+            margin-bottom: 30px;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(0, 0, 0, 0.05);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .error-state {
+            border-color: rgba(234, 67, 53, 0.2);
+            background: rgba(234, 67, 53, 0.02);
+        }
+        
+        .error-icon {
+            font-size: 2.5rem;
+            color: var(--danger);
+            margin-bottom: 16px;
+        }
+        
+        .empty-icon {
+            font-size: 2.5rem;
+            color: var(--gray);
+            margin-bottom: 16px;
+        }
+        
+        /* ===== USER PROFILE SECTION ===== */
+        .user-profile {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 32px;
+            margin-bottom: 40px;
+            border: 1px solid var(--gray-border);
+            box-shadow: var(--shadow);
+            display: none;
+        }
+        
+        .user-profile.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-header {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+        
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid white;
+            box-shadow: var(--shadow);
+        }
+        
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .user-info h3 {
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+        }
+        
+        .user-bio {
+            color: var(--gray);
+            margin-bottom: 20px;
+            max-width: 600px;
+        }
+        
+        .user-stats {
+            display: flex;
+            gap: 32px;
+        }
+        
+        .user-stat {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stat-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* ===== REPOSITORIES GRID ===== */
+        .repos-container {
+            display: none;
+        }
+        
+        .repos-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .repos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        
+        .repo-card {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            border: 1px solid var(--gray-border);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .repo-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .repo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        
+        .repo-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--dark);
+            text-decoration: none;
+            transition: var(--transition);
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .repo-name:hover {
+            color: var(--primary);
+        }
+        
+        .repo-owner {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .repo-badge {
+            padding: 4px 10px;
+            background: rgba(52, 168, 83, 0.1);
+            color: var(--success);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .repo-description {
+            color: var(--gray);
+            margin-bottom: 20px;
+            flex-grow: 1;
+            font-size: 0.95rem;
+        }
+        
+        .repo-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid var(--gray-border);
+        }
+        
+        .repo-stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .repo-stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+        
+        .repo-stat i {
+            font-size: 0.9rem;
+        }
+        
+        .repo-language {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .language-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--primary);
+        }
+        
+        .repo-updated {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+        
+        /* ===== PAGINATION ===== */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 40px;
+        }
+        
+        .page-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 1px solid var(--gray-border);
+            border-radius: var(--border-radius);
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+        
+        .page-btn:hover:not(:disabled) {
+            background: #f8f9fa;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .page-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* ===== ANALYTICS SECTION ===== */
+        .analytics {
+            background: #f8f9fa;
+        }
+        
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 40px;
+        }
+        
+        .analytics-card {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            border: 1px solid var(--gray-border);
+            box-shadow: var(--shadow);
+        }
+        
+        .analytics-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-container {
+            height: 200px;
+            width: 100%;
+            position: relative;
+        }
+        
+        /* ===== FEATURES SECTION ===== */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 32px;
+            border: 1px solid var(--gray-border);
+            transition: var(--transition);
+            text-align: center;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, rgba(26, 115, 232, 0.1), rgba(66, 133, 244, 0.1));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+        
+        .feature-card p {
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+        
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--darker);
+            padding: 80px 0 32px;
+            color: white;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 50px;
+            margin-bottom: 60px;
+        }
+        
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Space Grotesk', sans-serif;
+            color: white;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        
+        .footer-about p {
+            color: #b0b7c3;
+        }
+        
+        .footer-links h3, .footer-contact h3 {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            position: relative;
+            display: inline-block;
+            color: white;
+        }
+        
+        .footer-links h3::after, .footer-contact h3::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background: var(--primary);
+        }
+        
+        .footer-links ul {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-links a {
+            color: #b0b7c3;
+            text-decoration: none;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+        }
+        
+        .footer-links a i {
+            font-size: 0.8rem;
+            color: var(--primary);
+            transition: var(--transition);
+        }
+        
+        .footer-links a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+        
+        .footer-contact p {
+            color: #b0b7c3;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+        }
+        
+        .footer-contact i {
+            color: var(--primary);
+            width: 20px;
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+        
+        .social-icons a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            color: #b0b7c3;
+            text-decoration: none;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .social-icons a:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-3px);
+            border-color: transparent;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 32px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: #8a94a6;
+            font-size: 0.85rem;
+        }
+        
+        /* ===== NOTIFICATION ===== */
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--success);
+            color: white;
+            padding: 16px 24px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            transform: translateX(100%);
+            opacity: 0;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 350px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        
+        .notification.error {
+            background: var(--danger);
+        }
+        
+        .notification.warning {
+            background: var(--warning);
+        }
+        
+        /* ===== RESPONSIVE STYLES ===== */
+        @media (max-width: 1100px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            h2 {
+                font-size: 2rem;
+            }
+            
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            
+            .hero::before {
+                width: 100%;
+                height: 50%;
+                opacity: 0.5;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .user-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            
+            .user-stats {
+                justify-content: center;
+            }
+            
+            .filter-container {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+            
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background-color: white;
+                flex-direction: column;
+                align-items: center;
+                padding: 24px 0;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                transform: translateY(-100%);
+                opacity: 0;
+                transition: var(--transition);
+                z-index: 999;
+                border-top: 1px solid var(--gray-border);
+            }
+            
+            .nav-links.active {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            
+            .nav-links li {
+                margin: 12px 0;
+            }
+            
+            section {
+                padding: 60px 0;
+            }
+            
+            .search-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .repos-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-section, .user-profile, .repo-card {
+                padding: 24px 20px;
+            }
+            
+            .hero {
+                padding: 120px 0 60px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            h2 {
+                font-size: 1.75rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .hero-buttons .btn {
+                width: 100%;
+            }
+            
+            .user-stats {
+                flex-direction: column;
+                gap: 16px;
+                align-items: center;
+            }
+            
+            .repo-footer {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .repo-stats {
+                flex-wrap: wrap;
+            }
+        }
+        
+        /* ===== UTILITY CLASSES ===== */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .mt-4 {
+            margin-top: 24px;
+        }
+        
+        .mb-4 {
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== HEADER & NAVIGATION ===== -->
+    <header id="header">
+        <div class="container">
+            <nav>
+                <a href="#" class="logo">
+                    <div class="logo-icon">
+                        <i class="fab fa-github"></i>
+                    </div>
+                    GitHub Insights
+                </a>
+                <div class="menu-toggle" id="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="#home" class="active">Home</a></li>
+                    <li><a href="#explorer">Dashboard</a></li>
+                    <li><a href="#analytics">Analytics</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#contact">API Docs</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===== HERO SECTION ===== -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>GitHub Repository Analytics</h1>
+                    <p>Enterprise-grade insights into GitHub repositories. Analyze repository metrics, track development trends, and make data-driven decisions with our comprehensive dashboard.</p>
+                    <div class="hero-buttons">
+                        <a href="#explorer" class="btn">Explore Dashboard</a>
+                        <a href="#features" class="btn btn-outline">View Features</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="hero-stat">
+                            <div class="stat-value">2M+</div>
+                            <div class="stat-label">Repositories Analyzed</div>
+                        </div>
+                        <div class="hero-stat">
+                            <div class="stat-value">500K+</div>
+                            <div class="stat-label">Active Users</div>
+                        </div>
+                        <div class="hero-stat">
+                            <div class="stat-value">99.9%</div>
+                            <div class="stat-label">API Uptime</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="GitHub Analytics Dashboard">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== DASHBOARD SECTION ===== -->
+    <section class="dashboard" id="explorer">
+        <div class="container">
+            <div class="dashboard-header">
+                <h2>Repository Dashboard</h2>
+                <div class="dashboard-controls">
+                    <button class="btn btn-secondary btn-icon" id="exportBtn">
+                        <i class="fas fa-download"></i>
+                        Export Data
+                    </button>
+                    <button class="btn btn-secondary btn-icon" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Search Section -->
+            <div class="search-section">
+                <div class="search-container">
+                    <div class="search-input-container">
+                        <i class="fas fa-search search-icon"></i>
+                        <input 
+                            type="text" 
+                            class="search-input" 
+                            id="usernameInput" 
+                            placeholder="Enter GitHub organization or username (e.g., microsoft, facebook, google)"
+                            autocomplete="off"
+                            value="github"
+                        >
+                    </div>
+                    <button class="btn search-btn" id="searchBtn">
+                        <i class="fas fa-search"></i>
+                        Analyze Repositories
+                    </button>
+                </div>
+                
+                <div class="filter-container">
+                    <div class="filter-group">
+                        <span class="filter-label">Filter by:</span>
+                        <select class="filter-select" id="languageFilter">
+                            <option value="">All Languages</option>
+                            <option value="JavaScript">JavaScript</option>
+                            <option value="Python">Python</option>
+                            <option value="Java">Java</option>
+                            <option value="TypeScript">TypeScript</option>
+                            <option value="C++">C++</option>
+                            <option value="Go">Go</option>
+                            <option value="Ruby">Ruby</option>
+                            <option value="PHP">PHP</option>
+                            <option value="C#">C#</option>
+                            <option value="Swift">Swift</option>
+                        </select>
+                        
+                        <select class="filter-select" id="typeFilter">
+                            <option value="">All Types</option>
+                            <option value="source">Source</option>
+                            <option value="fork">Forks</option>
+                            <option value="archived">Archived</option>
+                            <option value="template">Templates</option>
+                        </select>
+                    </div>
+                    
+                    <div class="sort-group">
+                        <span class="filter-label">Sort by:</span>
+                        <button class="sort-btn" data-sort="stars">
+                            <i class="fas fa-star"></i>
+                            Stars
+                        </button>
+                        <button class="sort-btn" data-sort="forks">
+                            <i class="fas fa-code-branch"></i>
+                            Forks
+                        </button>
+                        <button class="sort-btn active" data-sort="updated">
+                            <i class="fas fa-clock"></i>
+                            Updated
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Loading State -->
+            <div class="loading-state" id="loadingState" style="display: none;">
+                <div class="loading-spinner"></div>
+                <h3>Fetching Repository Data...</h3>
+                <p>Analyzing GitHub repositories and compiling metrics.</p>
+            </div>
+            
+            <!-- Error State -->
+            <div class="error-state" id="errorState" style="display: none;">
+                <div class="error-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3 id="errorTitle">Data Retrieval Error</h3>
+                <p id="errorMessage">Unable to fetch data from GitHub API. Please try again.</p>
+                <button class="btn mt-4" id="retryBtn">
+                    <i class="fas fa-redo"></i>
+                    Retry Analysis
+                </button>
+            </div>
+            
+            <!-- User Profile -->
+            <div class="user-profile" id="userProfile">
+                <div class="user-header">
+                    <div class="user-avatar">
+                        <img id="userAvatar" src="" alt="User Avatar">
+                    </div>
+                    <div class="user-info">
+                        <h3 id="userName">GitHub Organization</h3>
+                        <p class="user-bio" id="userBio">Loading organization details...</p>
+                        <div class="user-stats">
+                            <div class="user-stat">
+                                <span class="stat-count" id="repoCount">0</span>
+                                <span class="stat-label">Public Repositories</span>
+                            </div>
+                            <div class="user-stat">
+                                <span class="stat-count" id="followerCount">0</span>
+                                <span class="stat-label">Followers</span>
+                            </div>
+                            <div class="user-stat">
+                                <span class="stat-count" id="followingCount">0</span>
+                                <span class="stat-label">Following</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Repositories Grid -->
+            <div class="repos-container" id="reposContainer">
+                <div class="repos-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                    <h3 style="margin: 0;">Repository Analysis</h3>
+                    <div style="color: var(--gray); font-size: 0.95rem;">
+                        Displaying <span id="repoCountDisplay">0</span> of <span id="totalRepoCount">0</span> repositories
+                    </div>
+                </div>
+                
+                <div class="repos-grid" id="reposGrid">
+                    <!-- Repository cards will be dynamically inserted here -->
+                </div>
+                
+                <!-- Pagination -->
+                <div class="pagination" id="pagination">
+                    <!-- Pagination buttons will be dynamically inserted here -->
+                </div>
+            </div>
+            
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <h3>No Repositories Found</h3>
+                <p>This organization doesn't have any repositories matching your filter criteria.</p>
+                <button class="btn btn-outline mt-4" id="clearFiltersBtn">
+                    <i class="fas fa-filter"></i>
+                    Clear All Filters
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== ANALYTICS SECTION ===== -->
+    <section class="analytics" id="analytics">
+        <div class="container">
+            <h2>Repository Analytics</h2>
+            <p class="text-center" style="max-width: 700px; margin: 0 auto 40px;">Advanced metrics and insights derived from repository analysis</p>
+            
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <h3><i class="fas fa-chart-line"></i> Activity Trends</h3>
+                    <p>Repository activity over the last 30 days</p>
+                    <div class="chart-container" id="activityChart">
+                        <!-- Chart would be implemented with a library like Chart.js in a real application -->
+                        <div style="display: flex; align-items: flex-end; height: 150px; gap: 10px; margin-top: 20px;">
+                            <div style="flex: 1; background: var(--primary); height: 30%; border-radius: 4px;"></div>
+                            <div style="flex: 1; background: var(--primary); height: 50%; border-radius: 4px;"></div>
+                            <div style="flex: 1; background: var(--primary); height: 80%; border-radius: 4px;"></div>
+                            <div style="flex: 1; background: var(--primary); height: 100%; border-radius: 4px;"></div>
+                            <div style="flex: 1; background: var(--primary); height: 70%; border-radius: 4px;"></div>
+                            <div style="flex: 1; background: var(--primary); height: 40%; border-radius: 4px;"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="analytics-card">
+                    <h3><i class="fas fa-code"></i> Language Distribution</h3>
+                    <p>Primary programming languages used across repositories</p>
+                    <div class="chart-container" id="languageChart">
+                        <!-- Pie chart visualization would go here -->
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 12px; height: 12px; background: #f1e05a; border-radius: 50%;"></div>
+                                <span style="font-size: 0.9rem;">JavaScript 42%</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 12px; height: 12px; background: #3572A5; border-radius: 50%;"></div>
+                                <span style="font-size: 0.9rem;">Python 28%</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 12px; height: 12px; background: #b07219; border-radius: 50%;"></div>
+                                <span style="font-size: 0.9rem;">Java 15%</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 12px; height: 12px; background: #2b7489; border-radius: 50%;"></div>
+                                <span style="font-size: 0.9rem;">TypeScript 10%</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 12px; height: 12px; background: #f34b7d; border-radius: 50%;"></div>
+                                <span style="font-size: 0.9rem;">Other 5%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FEATURES SECTION ===== -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2>Platform Features</h2>
+            <p class="text-center" style="max-width: 700px; margin: 0 auto 40px;">Comprehensive tools for GitHub repository analysis and visualization</p>
+            
+            <div class="features-grid">
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3>Advanced Search</h3>
+                    <p>Search across millions of GitHub repositories with powerful filtering options and real-time results.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3>Data Analytics</h3>
+                    <p>Comprehensive analytics including activity trends, language distribution, and contributor insights.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>Real-time Updates</h3>
+                    <p>Live updates from GitHub API with caching for optimal performance and reduced API rate limiting.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-filter"></i>
+                    </div>
+                    <h3>Smart Filtering</h3>
+                    <p>Filter repositories by language, stars, forks, activity, and more with intuitive controls.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Responsive Design</h3>
+                    <p>Fully responsive interface optimized for desktop, tablet, and mobile devices.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <h3>Data Export</h3>
+                    <p>Export repository data in multiple formats (CSV, JSON) for further analysis.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <a href="#" class="footer-logo">GitHub Insights</a>
+                    <p>Enterprise-grade GitHub repository analytics platform. Analyze, visualize, and make data-driven decisions about software development trends.</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-medium"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h3>Platform</h3>
+                    <ul>
+                        <li><a href="#home"><i class="fas fa-chevron-right"></i> Home</a></li>
+                        <li><a href="#explorer"><i class="fas fa-chevron-right"></i> Dashboard</a></li>
+                        <li><a href="#analytics"><i class="fas fa-chevron-right"></i> Analytics</a></li>
+                        <li><a href="#features"><i class="fas fa-chevron-right"></i> Features</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h3>API Resources</h3>
+                    <p><i class="fas fa-book"></i> <a href="https://docs.github.com/en/rest" target="_blank" style="color: #b0b7c3; text-decoration: none;">GitHub REST API Docs</a></p>
+                    <p><i class="fas fa-tachometer-alt"></i> API Rate Limit Monitoring</p>
+                    <p><i class="fas fa-shield-alt"></i> Secure Authentication</p>
+                    <p><i class="fas fa-database"></i> Data Caching Layer</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 GitHub Insights Pro. This tool uses the GitHub API but is not affiliated with GitHub, Inc.</p>
+                <p style="margin-top: 10px; font-size: 0.85rem; color: #8a94a6;">GitHub API Rate Limit: <span id="rateLimit">60</span> requests per hour remaining</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== NOTIFICATION ===== -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText">Repository data loaded successfully</span>
+    </div>
+
+    <script>
+        // ===== GITHUB API EXPLORER APPLICATION =====
+        
+        // DOM Elements
+        const usernameInput = document.getElementById('usernameInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const languageFilter = document.getElementById('languageFilter');
+        const typeFilter = document.getElementById('typeFilter');
+        const sortButtons = document.querySelectorAll('.sort-btn');
+        const loadingState = document.getElementById('loadingState');
+        const errorState = document.getElementById('errorState');
+        const errorTitle = document.getElementById('errorTitle');
+        const errorMessage = document.getElementById('errorMessage');
+        const retryBtn = document.getElementById('retryBtn');
+        const userProfile = document.getElementById('userProfile');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const userBio = document.getElementById('userBio');
+        const repoCount = document.getElementById('repoCount');
+        const followerCount = document.getElementById('followerCount');
+        const followingCount = document.getElementById('followingCount');
+        const reposContainer = document.getElementById('reposContainer');
+        const reposGrid = document.getElementById('reposGrid');
+        const repoCountDisplay = document.getElementById('repoCountDisplay');
+        const totalRepoCount = document.getElementById('totalRepoCount');
+        const pagination = document.getElementById('pagination');
+        const emptyState = document.getElementById('emptyState');
+        const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+        const rateLimitDisplay = document.getElementById('rateLimit');
+        
+        // Application State
+        let currentUsername = '';
+        let currentUserData = null;
+        let currentRepos = [];
+        let filteredRepos = [];
+        let currentPage = 1;
+        let reposPerPage = 9;
+        let currentSort = 'updated';
+        let currentLanguage = '';
+        let currentType = '';
+        let debounceTimer;
+        
+        // Language color mapping for repository cards
+        const languageColors = {
+            'JavaScript': '#f1e05a',
+            'Python': '#3572A5',
+            'Java': '#b07219',
+            'TypeScript': '#2b7489',
+            'C++': '#f34b7d',
+            'Go': '#00ADD8',
+            'Ruby': '#701516',
+            'PHP': '#4F5D95',
+            'C#': '#178600',
+            'Swift': '#ffac45',
+            'HTML': '#e34c26',
+            'CSS': '#563d7c',
+            'Shell': '#89e051',
+            'Rust': '#dea584',
+            'Kotlin': '#F18E33',
+            'Dart': '#00B4AB',
+            'Scala': '#c22d40',
+            'Elixir': '#6e4a7e',
+            'Clojure': '#db5855',
+            'Haskell': '#5e5086'
+        };
+        
+        // Initialize the application
+        function init() {
+            // Set up event listeners
+            searchBtn.addEventListener('click', handleSearch);
+            exportBtn.addEventListener('click', handleExport);
+            refreshBtn.addEventListener('click', handleRefresh);
+            
+            usernameInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') {
+                    handleSearch();
+                }
+            });
+            
+            // Debounced search as user types
+            usernameInput.addEventListener('input', debounceSearch);
+            
+            // Filter and sort event listeners
+            languageFilter.addEventListener('change', handleFilterChange);
+            typeFilter.addEventListener('change', handleFilterChange);
+            sortButtons.forEach(btn => {
+                btn.addEventListener('click', () => handleSortChange(btn.dataset.sort));
+            });
+            
+            // Other button listeners
+            retryBtn.addEventListener('click', handleSearch);
+            clearFiltersBtn.addEventListener('click', clearFilters);
+            
+            // Load a default organization on initial load
+            setTimeout(() => {
+                handleSearch();
+            }, 500);
+            
+            // Check GitHub API rate limit
+            checkRateLimit();
+        }
+        
+        // Debounce search input to avoid too many API calls
+        function debounceSearch() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                if (usernameInput.value.trim().length >= 3) {
+                    // Auto-search for longer usernames
+                    handleSearch();
+                }
+            }, 800);
+        }
+        
+        // Handle search for GitHub user/organization
+        async function handleSearch() {
+            const username = usernameInput.value.trim();
+            
+            if (!username) {
+                showNotification('Please enter a GitHub username or organization', 'warning');
+                usernameInput.focus();
+                return;
+            }
+            
+            // Reset state
+            currentUsername = username;
+            currentPage = 1;
+            
+            // Show loading state
+            showLoading();
+            hideError();
+            hideUserProfile();
+            hideRepos();
+            hideEmptyState();
+            
+            try {
+                // Fetch user data and repositories
+                await Promise.all([
+                    fetchUserData(username),
+                    fetchUserRepos(username)
+                ]);
+                
+                // Update UI
+                updateUserProfile();
+                applyFilters();
+                
+                // Show success notification
+                showNotification(`Repository data for ${username} loaded successfully`);
+                
+                // Update rate limit display
+                checkRateLimit();
+                
+            } catch (error) {
+                console.error('Error fetching GitHub data:', error);
+                showError('Data Retrieval Failed', error.message || 'Please check the username and try again.');
+            }
+        }
+        
+        // Handle data export
+        function handleExport() {
+            if (filteredRepos.length === 0) {
+                showNotification('No data available to export', 'warning');
+                return;
+            }
+            
+            // In a real application, this would generate a CSV or JSON file
+            showNotification('Export functionality would generate a CSV file in a real application', 'info');
+        }
+        
+        // Handle refresh
+        function handleRefresh() {
+            if (currentUsername) {
+                handleSearch();
+            } else {
+                showNotification('Please search for a user or organization first', 'warning');
+            }
+        }
+        
+        // Fetch user data from GitHub API
+        async function fetchUserData(username) {
+            const response = await fetch(`https://api.github.com/users/${username}`);
+            
+            if (!response.ok) {
+                if (response.status === 404) {
+                    throw new Error(`"${username}" not found on GitHub`);
+                } else if (response.status === 403) {
+                    throw new Error('GitHub API rate limit exceeded. Please try again later.');
+                } else {
+                    throw new Error(`GitHub API error: ${response.status} ${response.statusText}`);
+                }
+            }
+            
+            currentUserData = await response.json();
+            return currentUserData;
+        }
+        
+        // Fetch user repositories from GitHub API
+        async function fetchUserRepos(username) {
+            // GitHub API returns up to 100 repos per page, we'll fetch all pages
+            let allRepos = [];
+            let page = 1;
+            let hasMorePages = true;
+            
+            // Show loading progress
+            updateLoadingMessage(`Fetching repositories for ${username}...`);
+            
+            while (hasMorePages && page <= 3) { // Limit to 3 pages (300 repos max for demo)
+                const response = await fetch(`https://api.github.com/users/${username}/repos?per_page=100&page=${page}&sort=updated`);
+                
+                if (!response.ok) {
+                    if (response.status === 403) {
+                        throw new Error('GitHub API rate limit exceeded. Please try again later.');
+                    } else {
+                        throw new Error(`GitHub API error: ${response.status} ${response.statusText}`);
+                    }
+                }
+                
+                const repos = await response.json();
+                allRepos = [...allRepos, ...repos];
+                
+                // Check if there are more pages
+                hasMorePages = repos.length === 100;
+                page++;
+                
+                // Update loading message
+                if (hasMorePages) {
+                    updateLoadingMessage(`Fetching repositories... (${allRepos.length} loaded)`);
+                }
+            }
+            
+            currentRepos = allRepos;
+            return allRepos;
+        }
+        
+        // Update user profile UI
+        function updateUserProfile() {
+            if (!currentUserData) return;
+            
+            userAvatar.src = currentUserData.avatar_url;
+            userName.textContent = currentUserData.name || currentUserData.login;
+            userBio.textContent = currentUserData.bio || currentUserData.type === 'Organization' ? 'GitHub organization' : 'GitHub user';
+            repoCount.textContent = currentUserData.public_repos || 0;
+            followerCount.textContent = currentUserData.followers || 0;
+            followingCount.textContent = currentUserData.following || 0;
+            
+            showUserProfile();
+        }
+        
+        // Apply filters and sorting to repositories
+        function applyFilters() {
+            // Start with all repositories
+            filteredRepos = [...currentRepos];
+            
+            // Apply language filter
+            if (currentLanguage) {
+                filteredRepos = filteredRepos.filter(repo => 
+                    repo.language && repo.language.toLowerCase() === currentLanguage.toLowerCase()
+                );
+            }
+            
+            // Apply type filter
+            if (currentType) {
+                if (currentType === 'fork') {
+                    filteredRepos = filteredRepos.filter(repo => repo.fork);
+                } else if (currentType === 'archived') {
+                    filteredRepos = filteredRepos.filter(repo => repo.archived);
+                } else if (currentType === 'template') {
+                    filteredRepos = filteredRepos.filter(repo => repo.is_template);
+                } else if (currentType === 'source') {
+                    filteredRepos = filteredRepos.filter(repo => !repo.fork);
+                }
+            }
+            
+            // Apply sorting
+            sortRepositories();
+            
+            // Update UI
+            updateReposGrid();
+            updatePagination();
+            
+            // Show empty state if no repos match filters
+            if (filteredRepos.length === 0) {
+                showEmptyState();
+            } else {
+                hideEmptyState();
+            }
+        }
+        
+        // Sort repositories based on current sort criteria
+        function sortRepositories() {
+            switch (currentSort) {
+                case 'stars':
+                    filteredRepos.sort((a, b) => b.stargazers_count - a.stargazers_count);
+                    break;
+                case 'forks':
+                    filteredRepos.sort((a, b) => b.forks_count - a.forks_count);
+                    break;
+                case 'updated':
+                default:
+                    filteredRepos.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+                    break;
+            }
+        }
+        
+        // Update repositories grid UI
+        function updateReposGrid() {
+            // Clear current grid
+            reposGrid.innerHTML = '';
+            
+            // Calculate pagination
+            const startIndex = (currentPage - 1) * reposPerPage;
+            const endIndex = startIndex + reposPerPage;
+            const paginatedRepos = filteredRepos.slice(startIndex, endIndex);
+            
+            // Update repo count display
+            repoCountDisplay.textContent = filteredRepos.length;
+            totalRepoCount.textContent = currentRepos.length;
+            
+            // Create repository cards
+            paginatedRepos.forEach(repo => {
+                const repoCard = createRepoCard(repo);
+                reposGrid.appendChild(repoCard);
+            });
+            
+            // Trigger fade-in animations
+            setTimeout(() => {
+                document.querySelectorAll('.repo-card').forEach(card => {
+                    card.classList.add('visible');
+                });
+            }, 100);
+            
+            // Show repos container if there are repos
+            if (filteredRepos.length > 0) {
+                showRepos();
+            }
+        }
+        
+        // Create a repository card element
+        function createRepoCard(repo) {
+            const card = document.createElement('div');
+            card.className = 'repo-card fade-in';
+            
+            // Format date
+            const updatedDate = new Date(repo.updated_at);
+            const formattedDate = updatedDate.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+            
+            // Get language color
+            const languageColor = repo.language ? (languageColors[repo.language] || '#2563eb') : '#64748b';
+            
+            // Determine badge type
+            let badge = '';
+            if (repo.fork) {
+                badge = '<span class="repo-badge">Fork</span>';
+            } else if (repo.archived) {
+                badge = '<span class="repo-badge" style="background: rgba(95, 99, 104, 0.1); color: var(--gray);">Archived</span>';
+            } else if (repo.is_template) {
+                badge = '<span class="repo-badge" style="background: rgba(52, 168, 83, 0.1); color: var(--success);">Template</span>';
+            }
+            
+            card.innerHTML = `
+                <div class="repo-header">
+                    <div>
+                        <a href="${repo.html_url}" target="_blank" class="repo-name">${repo.name}</a>
+                        <div class="repo-owner">${currentUsername}</div>
+                    </div>
+                    ${badge}
+                </div>
+                <p class="repo-description">${repo.description || 'No description provided'}</p>
+                <div class="repo-footer">
+                    <div class="repo-stats">
+                        ${repo.language ? `
+                            <div class="repo-language">
+                                <span class="language-color" style="background-color: ${languageColor};"></span>
+                                <span style="font-size: 0.85rem;">${repo.language}</span>
+                            </div>
+                        ` : ''}
+                        <div class="repo-stat">
+                            <i class="fas fa-star"></i>
+                            <span>${repo.stargazers_count.toLocaleString()}</span>
+                        </div>
+                        <div class="repo-stat">
+                            <i class="fas fa-code-branch"></i>
+                            <span>${repo.forks_count.toLocaleString()}</span>
+                        </div>
+                        ${repo.size ? `
+                            <div class="repo-stat">
+                                <i class="fas fa-weight-hanging"></i>
+                                <span>${Math.round(repo.size / 1024)} MB</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+                <div class="repo-updated">Updated ${formattedDate}</div>
+            `;
+            
+            return card;
+        }
+        
+        // Update pagination UI
+        function updatePagination() {
+            // Clear current pagination
+            pagination.innerHTML = '';
+            
+            const totalPages = Math.ceil(filteredRepos.length / reposPerPage);
+            
+            // Don't show pagination if only one page
+            if (totalPages <= 1) return;
+            
+            // Previous button
+            const prevButton = document.createElement('button');
+            prevButton.className = 'page-btn';
+            prevButton.innerHTML = '<i class="fas fa-chevron-left"></i>';
+            prevButton.disabled = currentPage === 1;
+            prevButton.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    updateReposGrid();
+                    updatePagination();
+                    scrollToRepos();
+                }
+            });
+            pagination.appendChild(prevButton);
+            
+            // Page buttons
+            const maxButtons = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+            let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+            
+            // Adjust start page if we're near the end
+            if (endPage - startPage + 1 < maxButtons) {
+                startPage = Math.max(1, endPage - maxButtons + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const pageButton = document.createElement('button');
+                pageButton.className = 'page-btn';
+                if (i === currentPage) {
+                    pageButton.classList.add('active');
+                }
+                pageButton.textContent = i;
+                pageButton.addEventListener('click', () => {
+                    currentPage = i;
+                    updateReposGrid();
+                    updatePagination();
+                    scrollToRepos();
+                });
+                pagination.appendChild(pageButton);
+            }
+            
+            // Next button
+            const nextButton = document.createElement('button');
+            nextButton.className = 'page-btn';
+            nextButton.innerHTML = '<i class="fas fa-chevron-right"></i>';
+            nextButton.disabled = currentPage === totalPages;
+            nextButton.addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    updateReposGrid();
+                    updatePagination();
+                    scrollToRepos();
+                }
+            });
+            pagination.appendChild(nextButton);
+        }
+        
+        // Handle filter change
+        function handleFilterChange() {
+            currentLanguage = languageFilter.value;
+            currentType = typeFilter.value;
+            currentPage = 1;
+            applyFilters();
+        }
+        
+        // Handle sort change
+        function handleSortChange(sortType) {
+            // Update active button
+            sortButtons.forEach(btn => {
+                if (btn.dataset.sort === sortType) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // Update sort and apply
+            currentSort = sortType;
+            currentPage = 1;
+            applyFilters();
+        }
+        
+        // Clear all filters
+        function clearFilters() {
+            languageFilter.value = '';
+            typeFilter.value = '';
+            currentLanguage = '';
+            currentType = '';
+            currentPage = 1;
+            applyFilters();
+        }
+        
+        // Scroll to repositories section
+        function scrollToRepos() {
+            const reposSection = document.getElementById('explorer');
+            if (reposSection) {
+                window.scrollTo({
+                    top: reposSection.offsetTop + 100,
+                    behavior: 'smooth'
+                });
+            }
+        }
+        
+        // Check GitHub API rate limit
+        async function checkRateLimit() {
+            try {
+                const response = await fetch('https://api.github.com/rate_limit');
+                if (response.ok) {
+                    const data = await response.json();
+                    const remaining = data.rate?.remaining || 60;
+                    rateLimitDisplay.textContent = remaining;
+                    
+                    // Update color based on remaining requests
+                    if (remaining < 10) {
+                        rateLimitDisplay.style.color = '#ea4335';
+                    } else if (remaining < 30) {
+                        rateLimitDisplay.style.color = '#f9ab00';
+                    } else {
+                        rateLimitDisplay.style.color = '#34a853';
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking rate limit:', error);
+            }
+        }
+        
+        // Show/hide UI states
+        function showLoading() {
+            loadingState.style.display = 'block';
+        }
+        
+        function hideLoading() {
+            loadingState.style.display = 'none';
+        }
+        
+        function updateLoadingMessage(message) {
+            const loadingMessage = loadingState.querySelector('p');
+            if (loadingMessage) {
+                loadingMessage.textContent = message;
+            }
+        }
+        
+        function showError(title, message) {
+            errorTitle.textContent = title;
+            errorMessage.textContent = message;
+            errorState.style.display = 'block';
+            hideLoading();
+        }
+        
+        function hideError() {
+            errorState.style.display = 'none';
+        }
+        
+        function showUserProfile() {
+            userProfile.classList.add('active');
+            hideLoading();
+        }
+        
+        function hideUserProfile() {
+            userProfile.classList.remove('active');
+        }
+        
+        function showRepos() {
+            reposContainer.classList.add('active');
+        }
+        
+        function hideRepos() {
+            reposContainer.classList.remove('active');
+        }
+        
+        function showEmptyState() {
+            emptyState.style.display = 'block';
+            hideRepos();
+        }
+        
+        function hideEmptyState() {
+            emptyState.style.display = 'none';
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            notificationText.textContent = message;
+            notification.className = 'notification';
+            notification.classList.add(type);
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+        
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+        
+        // Header scroll effect
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+        
+        // Mobile menu toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.getElementById('nav-links');
+        
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            menuToggle.innerHTML = navLinks.classList.contains('active') 
+                ? '<i class="fas fa-times"></i>' 
+                : '<i class="fas fa-bars"></i>';
+        });
+        
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                menuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+            });
+        });
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Fade-in animation on scroll
+        const fadeElements = document.querySelectorAll('.fade-in');
+        
+        function checkFade() {
+            fadeElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (elementTop < windowHeight - 100) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+        
+        checkFade();
+        window.addEventListener('scroll', checkFade);
+    </script>
+</body>
+</html>
